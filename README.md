@@ -1,38 +1,41 @@
 # Kubuntu 26.04 Alt+F4 Smart Shutdown Dialog
 
-Natives Herunterfahren- und Abmeldemenü für Kubuntu (KDE Plasma 6) in Rust (`eframe`/`egui`, `resvg`, `zbus`) im KDE-Breeze-Design, gesteuert über `Alt + F4`.
+A native shutdown and logout dialog for Kubuntu (KDE Plasma 6) written in Rust (`eframe`/`egui`, `resvg`, `zbus`), designed to match KDE Breeze and triggered via `Alt + F4`.
+
+> **AI Disclosure:** Parts of this project, including code and documentation, were developed with the assistance of AI tools.
 
 ---
 
-## Funktionen
+## Features
 
-- **Kontextabhängige `Alt + F4`-Steuerung**:
-  - Aktives Anwendungsfenster: `Alt + F4` schließt das Fenster (Standardverhalten).
-  - Aktiver Desktop (oder alle Fenster minimiert/geschlossen): `Alt + F4` öffnet das Herunterfahren-Menü.
-- **KDE-Breeze-Oberfläche**:
-  - Sieben Aktionskacheln mit KDE-Breeze-System-Icons:
-    - **Herunterfahren** (`H` / `Enter`)
-    - **Neu starten** (`N`)
-    - **Energie sparen** (`E`)
-    - **Ruhezustand** (`R`)
-    - **Abmelden** (`A`)
-    - **Sperren** (`S`)
-    - **Benutzer wechseln** (`B`)
-  - **Dynamische Beschreibung**: Zeigt bei Maus-Hover oder Tastaturfokus eine Beschreibung der gewählten Aktion an.
-  - **Tastatursteuerung**: Navigation über Pfeiltasten und `Tab`/`Shift+Tab`, Schnelltasten (`H`, `N`, `E`, `R`, `A`, `S`, `B`), `Enter`/`Leertaste` zum Bestätigen und `Esc` zum Abbrechen.
-  - **Automatisches Dark / Light Theme**: Liest `~/.config/kdeglobals` und passt Farbpalette sowie SVG-Icons an KDE Breeze Dark bzw. Light an.
-- **Natives Rust-Binary und D-Bus-Integration**:
-  - On-Demand-Aktivierung über den Session-Bus (`org.kubuntu.ShutdownDialog` auf `/Dialog`), direkte System- und Session-D-Bus-Aufrufe über `zbus` ohne Laufzeitabhängigkeit von Python oder PyQt.
+- **Context-Aware `Alt + F4` Behavior**:
+  - **Active application window:** `Alt + F4` closes the window as usual.
+  - **Active desktop (or all windows minimized/closed):** `Alt + F4` opens the shutdown dialog.
+- **KDE Breeze Interface**:
+  - Seven action tiles featuring KDE Breeze system icons:
+    - **Shut Down** (`H` / `Enter`)
+    - **Restart** (`N`)
+    - **Sleep** (`E`)
+    - **Hibernate** (`R`)
+    - **Log Out** (`A`)
+    - **Lock** (`S`)
+    - **Switch User** (`B`)
+    *(Note: Single-key shortcuts correspond to the German UI labels.)*
+  - **Dynamic Descriptions**: Displays a brief description of the currently hovered or focused action.
+  - **Full Keyboard Navigation**: Navigate using Arrow keys and `Tab`/`Shift+Tab`, trigger actions directly via shortcut keys (`H`, `N`, `E`, `R`, `A`, `S`, `B`), confirm with `Enter`/`Space`, and cancel with `Esc`.
+  - **Automatic Dark / Light Theme**: Reads `~/.config/kdeglobals` and adapts the color palette and SVG icons to KDE Breeze Dark or Light.
+- **Native Rust Binary & D-Bus Integration**:
+  - On-demand activation via the session bus (`org.kubuntu.ShutdownDialog` at `/Dialog`) with direct system and session D-Bus calls using `zbus`—no Python or PyQt runtime dependencies required.
 
 ---
 
-## Kompilieren und Installation
+## Building and Installation
 
-### Voraussetzungen zum Selbstkompilieren
+### Prerequisites (Building from Source)
 
-- Rust Toolchain (`cargo` / `rustc` >= 1.95)
+- Rust toolchain (`cargo` / `rustc` >= 1.95)
 
-### Bauen und Installieren aus dem Quellcode
+### Build and Install from Source
 
 ```bash
 git clone https://github.com/Sammywithh/kubuntu-altf4-shutdown.git
@@ -40,55 +43,45 @@ cd kubuntu-altf4-shutdown
 ./install.sh
 ```
 
-Sofern `Cargo.toml` vorliegt, kompiliert `./install.sh` das Release-Binary reproduzierbar aus dem Quellcode (`cargo build --release --locked`). Wird `./install.sh` aus einem entpackten Linux-Release-Archiv ohne `Cargo.toml` ausgeführt, installiert es das enthaltene vorkompilierte Binary.
+When `Cargo.toml` is present, `./install.sh` compiles the release binary reproducibly from source (`cargo build --release --locked`). If `./install.sh` is run from an extracted Linux release archive without `Cargo.toml`, it installs the included precompiled binary instead.
 
-Ablauf der Installation:
-1. Installiert das Binary nach `~/.local/bin/kubuntu-shutdown-dialog` (`0755`).
-2. Erstellt die D-Bus-Service-Datei und den Desktop-Starter aus Vorlagen (`0644`).
-3. Installiert das KWin-6-Skript für die `Alt + F4`-Erkennung.
-4. Konfiguriert das KWin-Plugin und die Tastenkombination `Alt + F4`.
+What the installer does:
+1. Installs the binary to `~/.local/bin/kubuntu-shutdown-dialog` (`0755`).
+2. Generates the D-Bus service file and desktop entry from templates (`0644`).
+3. Installs the KWin 6 script for context-aware `Alt + F4` detection.
+4. Configures the KWin plugin and binds the `Alt + F4` shortcut.
 
 ---
 
-## Testen und CLI-Optionen
+## Testing and CLI Options
 
-Direktes Kompilieren und Starten des Menüs aus dem Arbeitsverzeichnis:
+Build and launch the dialog directly from the repository directory:
 
 ```bash
 ./test_dialog.sh
 ```
 
-Verfügbare Optionen von `kubuntu-shutdown-dialog`:
-- `--native`: Öffnet direkt den offiziellen KDE Plasma 6 Abmeldedialog.
-- `--daemon`: Startet den D-Bus-Hintergrunddienst ohne offenes Fenster.
-- `--no-dbus`: Öffnet den Dialog ohne D-Bus-Registrierung.
-- `-h`, `--help`: Zeigt die Hilfe an.
-- `-V`, `--version`: Zeigt die Versionsnummer an.
+Available CLI options for `kubuntu-shutdown-dialog`:
+- `--native`: Opens the official KDE Plasma 6 logout dialog directly.
+- `--daemon`: Starts the D-Bus background service without opening a window.
+- `--no-dbus`: Opens the dialog without D-Bus registration.
+- `-h`, `--help`: Displays help information.
+- `-V`, `--version`: Displays the version number.
 
 ---
 
-## Automatisierter Linux-Build (GitHub Actions)
-
-Über [`.github/workflows/build.yml`](.github/workflows/build.yml) werden bei Pushes und Pull Requests auf `main`/`master` sowie bei `v*`-Tags folgende Schritte mit minimalen Berechtigungen (`contents: read`) und auf Commit-SHAs gepinnten Actions ausgeführt:
-- `cargo fmt --all -- --check`, `cargo clippy --all-targets --locked -- -D warnings` und `cargo test --locked`,
-- Sicherheitsprüfung der Abhängigkeiten in `Cargo.lock` über `cargo audit`,
-- Kompilierung des Release-Binaries (`cargo build --release --locked`) und Erstellung des Distributionsarchivs (`kubuntu-altf4-shutdown-linux-x86_64.tar.gz`) samt `SHA256SUMS.txt`,
-- Veröffentlichung als GitHub Release in einem isolierten Release-Job ausschließlich bei `v*`-Tags.
-
----
-
-## Deinstallation
+## Uninstallation
 
 ```bash
 ./uninstall.sh
 ```
 
-Stellt die Standard-`Alt + F4`-Tastenkombination von KWin wieder her und entfernt die installierten Benutzerdateien.
+Restores KWin's default `Alt + F4` shortcut and removes all installed user files.
 
 ---
 
-## Lizenz und Drittanbieter-Ressourcen
+## License and Third-Party Assets
 
-Dieses Projekt ist unter der **GNU General Public License v3.0 or later (`GPL-3.0-or-later`)** lizenziert.
+This project is licensed under the **GNU General Public License v3.0 or later (`GPL-3.0-or-later`)**.
 
-Die in `src/icons.rs` als Fallback eingebetteten SVG-Grafiken stammen aus dem **KDE Breeze Icon Theme** (`breeze-icons`, KDE Community) und stehen unter der **GNU Lesser General Public License v3.0 or later (`LGPL-3.0-or-later`)**, die mit `GPL-3.0-or-later` kompatibel ist.
+The fallback SVG graphics embedded in `src/icons.rs` are sourced from the **KDE Breeze Icon Theme** (`breeze-icons`, KDE Community) and are licensed under the **GNU Lesser General Public License v3.0 or later (`LGPL-3.0-or-later`)**, which is compatible with `GPL-3.0-or-later`.
