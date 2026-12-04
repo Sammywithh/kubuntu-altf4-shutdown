@@ -2,7 +2,7 @@
 
 A native shutdown and logout dialog for Kubuntu (KDE Plasma 6) written in Rust (`eframe`/`egui`, `resvg`, `zbus`), designed to match KDE Breeze and triggered via `Alt + F4`.
 
-> **AI Disclosure:** Parts of this project, including code and documentation, were developed with the assistance of AI tools.
+> **Note on Development (Vibecoding):** This program was developed using Vibecoding (AI-assisted development). The codebase was AI-generated and subsequently subjected to a structured review, hardened, and tested via unit tests and live testing. However, use of this program is at your own risk; before deploying it on production systems, you should review the code at your own discretion.
 
 ---
 
