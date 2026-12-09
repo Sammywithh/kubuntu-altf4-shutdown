@@ -19,16 +19,33 @@ permissions:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   build-linux:
     name: Build Linux (x86_64)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+
+      - name: Verify release tag matches Cargo.toml version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          CARGO_VERSION="$(awk -F'"' '/^version = / { print $2; exit }' Cargo.toml)"
+          if [[ "${TAG_VERSION}" != "${CARGO_VERSION}" ]]; then
+            echo "Tag version (${TAG_VERSION}) does not match Cargo.toml (${CARGO_VERSION})." >&2
+            exit 1
+          fi
+
+      - name: Lint shell scripts
+        run: shellcheck install.sh uninstall.sh test_dialog.sh
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
@@ -59,6 +76,11 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked
 
+      - name: Smoke test release binary
+        run: |
+          ./target/release/kubuntu-shutdown-dialog --version
+          ./target/release/kubuntu-shutdown-dialog --help
+
       - name: Package Linux distribution archive
         run: |
           mkdir -p dist/kubuntu-altf4-shutdown artifacts
@@ -71,6 +93,7 @@ jobs:
             dist/kubuntu-altf4-shutdown/test_dialog.sh
 
           tar -C dist -czf artifacts/kubuntu-altf4-shutdown-linux-x86_64.tar.gz kubuntu-altf4-shutdown
+          tar -tzf artifacts/kubuntu-altf4-shutdown-linux-x86_64.tar.gz
           cp target/release/kubuntu-shutdown-dialog artifacts/kubuntu-shutdown-dialog-linux-x86_64
           (
             cd artifacts
@@ -88,7 +111,7 @@ jobs:
     name: Publish GitHub Release
     needs: build-linux
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
 
@@ -107,6 +130,8 @@ jobs:
       - name: Publish GitHub Release on tag
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
             artifacts/kubuntu-altf4-shutdown-linux-x86_64.tar.gz
             artifacts/kubuntu-shutdown-dialog-linux-x86_64
